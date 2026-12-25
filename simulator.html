@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UNIT 14｜摺紙證畢氏定理 3D 互動模擬器</title>
+  <title>UNIT 14｜摺紙證畢氏定理 3D 互動模擬器</title><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../fold-180.png"><meta name="theme-color" content="#123e61"><script defer src="../app.js"></script>
   <style>
     :root {
       --bg:#071a14; --panel:#0d261d; --card:#133529; --border:rgba(110,231,183,0.22);
@@ -60,7 +60,25 @@
       .sidebar { max-height:44vh; border-right:none; border-bottom:1px solid var(--border); }
     }
   </style>
-</head>
+<style>
+@media screen and (max-width: 850px) {
+ body {overflow-wrap:anywhere}
+ button, a.tbtn, .nav-btn, .ctrl-btn, .float-btn, .abtn, .tbtn,select {min-height:44px;touch-action:manipulation;white-space:normal;max-width:100%;box-sizing:border-box}
+ input[type=range]{min-height:36px;min-width:0;max-width:100%}
+ input[type=text],input[type=number],select{font-size:16px;min-width:0;max-width:100%}
+ .main-grid,.canvas-card,.card,.controls,.panel,.nav-btn,.float-btn{min-width:0}
+ .formula,.math-block,.equation,pre{max-width:100%;overflow-x:auto}
+ .toolbar{position:static;padding:10px;gap:8px}
+ .toolbar .tgroup{min-width:0;max-width:100%;flex-wrap:wrap;justify-content:center}
+ .toolbar .tselect{min-width:0;max-width:100%;font-size:16px}
+ .pages-wrap{align-items:flex-start;padding:10px 0 28px;overflow-x:auto}
+ .pages-wrap .sheet{flex:none;align-self:flex-start;margin-inline:auto;zoom:var(--paper-scale,1);overflow-wrap:normal}
+ .paper-tools{display:flex;justify-content:center;gap:8px;position:sticky;top:0;z-index:55;background:#eef2f7;padding:6px}
+ .paper-tools button{background:white;border:1px solid #94a3b8;border-radius:10px;color:#1e293b;font-weight:bold;padding:6px 16px}
+ .paper-tools [aria-pressed=true]{color:white;background:#1d4ed8}
+}
+@media print, screen and (min-width:851px){.paper-tools{display:none}}
+</style></head>
 <body>
   <header>
     <div class="brand">
@@ -73,12 +91,13 @@
       <button id="btnTheme" class="hbtn">☀️ 淺色投影模式</button>
       <a class="hbtn" href="./worksheet.html">📄 學習單與拼圖卡</a>
       <a class="hbtn" href="./index.html">🏠 首頁</a>
-      <a class="hbtn" href="https://yushufen-math.github.io/" onclick="if(location.protocol==='file:'){location.href='../數學摺紙教學總目錄/index.html';return false;}">📚 總目錄</a>
+      <a class="hbtn" href="../index.html">📚 總目錄</a>
     </div>
   </header>
 
   <div class="main">
     <aside class="sidebar">
+      <div id="paperOptions"></div>
       <div class="phase-tabs">
         <button id="tabP1" class="ptab active">✂️ 階段一：風車 4 步</button>
         <button id="tabP2" class="ptab">🔬 階段二：無字證明室</button>
@@ -176,6 +195,7 @@
     </section>
   </div>
 
+  <script src="../paper.js"></script>
   <script>
     const cv = document.getElementById('cv');
     const ctx = cv.getContext('2d');
@@ -276,7 +296,7 @@
       const diff = Math.max(0.36, Math.min(1.16, 0.50 + 0.62 * Math.max(0, nn[0]*0.38 + nn[1]*0.52 + nn[2]*0.76)));
       let zAvg = 0; for (const rp of rpts) zAvg += rp[2]; zAvg /= rpts.length;
       drawList.push({
-        type: 'poly', pts, fill: shadeHex(front ? frontHex : backHex, diff),
+        type: 'poly', back: !front, base: zBias < 0, pts, fill: shadeHex(front ? frontHex : backHex, diff),
         stroke: strokeCol || 'rgba(15,23,42,0.55)', lw: 1.25, z: zAvg + zBias
       });
     }
@@ -490,7 +510,7 @@
           const pp = item.pts.map(p => project(p, W, H, scale));
           ctx.beginPath(); ctx.moveTo(pp[0].x, pp[0].y);
           for (let i = 1; i < pp.length; i++) ctx.lineTo(pp[i].x, pp[i].y);
-          ctx.closePath(); ctx.fillStyle = item.fill; ctx.fill();
+          ctx.closePath(); ctx.fillStyle = item.fill; paintPaper(ctx,pp,null,paperView.opacity(item.back,item.base));
           ctx.strokeStyle = item.stroke; ctx.lineWidth = item.lw; ctx.stroke();
         } else if (item.type === 'line') {
           const pa = project(item.a, W, H, scale), pb = project(item.b, W, H, scale);
@@ -615,6 +635,7 @@
     cv.addEventListener('pointerup', () => dragging = false);
     cv.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.max(0.55, Math.min(2.0, state.zoom * (e.deltaY > 0 ? 0.92 : 1.08))); render(); }, { passive: false });
     window.addEventListener('resize', render);
+    window.addEventListener('paperchange', render);
 
     syncStepUI(); updateLab1(); updateLab2(); render();
   </script>
